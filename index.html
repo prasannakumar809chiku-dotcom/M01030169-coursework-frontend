@@ -36,6 +36,31 @@
 
       <section v-if="!showCart" aria-label="Lessons Catalogue">
         <div class="controls-bar">
+          <search class="field">
+            <label for="lesson-search">Search lessons (backend)</label>
+            <input
+              id="lesson-search"
+              name="q"
+              type="search"
+              v-model="searchQuery"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Subject, location, price, or spaces..."
+              @input="onSearchInput"
+            >
+          </search>
+
+          <div class="field">
+            <label for="teacher-filter">Filter by teacher</label>
+            <select id="teacher-filter" v-model="selectedTeacherId" @change="onTeacherChange">
+              <option value="">All teachers</option>
+              <option v-for="teacher in teachers" :key="teacher._id" :value="teacher._id">
+                {{ teacher.name }} ({{ teacher.specialty }})
+              </option>
+            </select>
+          </div>
+
           <div class="field">
             <label for="sort-by">Sort by</label>
             <select id="sort-by" v-model="sortBy">
@@ -55,7 +80,14 @@
           </div>
         </div>
 
+        <section v-if="selectedTeacher" class="teacher-panel" aria-label="Selected Teacher Details">
+          <h2>{{ selectedTeacher.name }} — {{ selectedTeacher.specialty }}</h2>
+          <p>{{ selectedTeacher.bio }}</p>
+          <p class="hint-text">Contact: {{ selectedTeacher.email }} · Showing {{ lessons.length }} lesson(s) taught</p>
+        </section>
+
         <p v-if="loadingLessons">Loading lessons...</p>
+        <p v-else-if="sortedLessons.length === 0" class="banner">No lessons matched your current search or teacher filter.</p>
 
         <div v-else class="lesson-grid">
           <article class="lesson-card" v-for="lesson in sortedLessons" :key="lesson._id">
@@ -73,17 +105,34 @@
 
             <ul class="lesson-meta">
               <li><strong>Location:</strong> {{ lesson.location }}</li>
+              <li><strong>Teacher:</strong> {{ getTeacherName(lesson.teacherId) }}</li>
               <li><strong>Available spaces:</strong> {{ availableSpaces(lesson) }}</li>
+              <li>
+                <strong>Purchased (API):</strong>
+                <span v-if="enrolmentByLesson[lesson._id] !== undefined">
+                  {{ enrolmentByLesson[lesson._id] }} space(s)
+                </span>
+                <span v-else>—</span>
+              </li>
             </ul>
 
-            <button
-              type="button"
-              class="btn"
-              :disabled="availableSpaces(lesson) === 0"
-              @click="addToCart(lesson)"
-            >
-              {{ availableSpaces(lesson) === 0 ? 'Full' : 'Add to Cart' }}
-            </button>
+            <div class="card-actions">
+              <button
+                type="button"
+                class="btn"
+                :disabled="availableSpaces(lesson) === 0"
+                @click="addToCart(lesson)"
+              >
+                {{ availableSpaces(lesson) === 0 ? 'Full' : 'Add to Cart' }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                @click="refreshEnrolment(lesson._id)"
+              >
+                Check Enrolment
+              </button>
+            </div>
           </article>
         </div>
       </section>
