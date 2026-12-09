@@ -2,6 +2,9 @@ import { createApp } from './vendor/vue.esm-browser.prod.js';
 import {
   getApiBaseUrl,
   fetchLessons,
+  fetchTeachers,
+  fetchTeacherLessons,
+  fetchEnrolment,
   createOrder,
   updateLessonSpaces,
 } from './api.js';
@@ -16,6 +19,12 @@ createApp({
   data() {
     return {
       lessons: [],
+      teachers: [],
+      selectedTeacher: null,
+      selectedTeacherId: '',
+      searchQuery: '',
+      searchTimer: null,
+      enrolmentByLesson: {},
       cart: [],
       sortBy: 'subject',
       sortOrder: 'asc',
@@ -60,16 +69,74 @@ createApp({
       return getAvailableSpaces(lesson, this.cart);
     },
 
+    getTeacherName(teacherId) {
+      const teacher = this.teachers.find((item) => item._id === teacherId);
+      return teacher ? teacher.name : 'Assigned Staff';
+    },
+
+    async loadTeachers() {
+      try {
+        this.teachers = await fetchTeachers();
+      } catch (error) {
+        this.errorMessage = `Unable to load teachers: ${error.message}`;
+      }
+    },
+
     async loadLessons() {
       this.loadingLessons = true;
       this.errorMessage = '';
       try {
-        this.lessons = await fetchLessons();
+        if (this.selectedTeacherId && !this.searchQuery.trim()) {
+          const data = await fetchTeacherLessons(this.selectedTeacherId);
+          this.selectedTeacher = data.teacher;
+          this.lessons = data.lessons;
+        } else {
+          this.selectedTeacher = this.teachers.find((t) => t._id === this.selectedTeacherId) || null;
+          this.lessons = await fetchLessons({
+            q: this.searchQuery,
+            teacherId: this.selectedTeacherId,
+          });
+        }
+
+        await this.loadAllEnrolments(this.lessons);
       } catch (error) {
         this.errorMessage = `Unable to load lessons from ${getApiBaseUrl()}: ${error.message}`;
       } finally {
         this.loadingLessons = false;
       }
+    },
+
+    async loadAllEnrolments(lessons) {
+      await Promise.all(
+        lessons.map(async (lesson) => {
+          try {
+            const info = await fetchEnrolment(lesson._id);
+            this.enrolmentByLesson[lesson._id] = info.purchasedSpaces;
+          } catch {
+            // Keep existing value if a single enrolment lookup fails
+          }
+        })
+      );
+    },
+
+    async refreshEnrolment(lessonId) {
+      try {
+        const info = await fetchEnrolment(lessonId);
+        this.enrolmentByLesson[lessonId] = info.purchasedSpaces;
+      } catch (error) {
+        this.errorMessage = `Unable to load enrolment: ${error.message}`;
+      }
+    },
+
+    onSearchInput() {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = setTimeout(() => {
+        this.loadLessons();
+      }, 200);
+    },
+
+    onTeacherChange() {
+      this.loadLessons();
     },
 
     addToCart(lesson) {
@@ -133,7 +200,6 @@ createApp({
 
         const savedOrder = await createOrder(orderPayload);
 
-        // Persist updated availability for each purchased lesson via PUT /lessons/:id
         for (const item of this.cart) {
           const lesson = this.lessons.find((entry) => entry._id === item.lessonId);
           if (lesson) {
@@ -159,7 +225,8 @@ createApp({
     },
   },
 
-  mounted() {
-    this.loadLessons();
+  async mounted() {
+    await this.loadTeachers();
+    await this.loadLessons();
   },
 }).mount('#app');
