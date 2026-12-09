@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AfterSchool Classes — M01030169</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <h1>AfterSchool Classes</h1>
+          <p>Student Portal · M01030169</p>
+        </div>
+        <button
+          type="button"
+          class="btn"
+          :disabled="cart.length === 0 && !showCart"
+          @click="showCart = !showCart"
+        >
+          {{ showCart ? 'Back to Lessons' : `Shopping Cart (${totalCartItems})` }}
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div v-if="errorMessage" class="banner banner-error" role="alert">
+        {{ errorMessage }}
+      </div>
+
+      <section v-if="!showCart" aria-label="Lessons Catalogue">
+        <div class="controls-bar">
+          <div class="field">
+            <label for="sort-by">Sort by</label>
+            <select id="sort-by" v-model="sortBy">
+              <option value="subject">Subject</option>
+              <option value="location">Location</option>
+              <option value="price">Price</option>
+              <option value="spaces">Availability</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sort-order">Order</label>
+            <select id="sort-order" v-model="sortOrder">
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </div>
+        </div>
+
+        <p v-if="loadingLessons">Loading lessons...</p>
+
+        <div v-else class="lesson-grid">
+          <article class="lesson-card" v-for="lesson in sortedLessons" :key="lesson._id">
+            <div class="lesson-top">
+              <img
+                class="lesson-icon"
+                :src="getImageUrl(lesson.image)"
+                :alt="`${lesson.subject} icon`"
+              >
+              <div>
+                <h2>{{ lesson.subject }}</h2>
+                <span class="badge">£{{ lesson.price }}</span>
+              </div>
+            </div>
+
+            <ul class="lesson-meta">
+              <li><strong>Location:</strong> {{ lesson.location }}</li>
+              <li><strong>Available spaces:</strong> {{ availableSpaces(lesson) }}</li>
+            </ul>
+
+            <button
+              type="button"
+              class="btn"
+              :disabled="availableSpaces(lesson) === 0"
+              @click="addToCart(lesson)"
+            >
+              {{ availableSpaces(lesson) === 0 ? 'Full' : 'Add to Cart' }}
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <section v-else class="cart-panel" aria-label="Shopping Cart">
+        <h2>Shopping Cart</h2>
+        <p v-if="cart.length === 0">Your cart is empty.</p>
+        <ul v-else class="cart-list">
+          <li class="cart-item" v-for="item in cart" :key="item.lessonId">
+            <div>
+              <strong>{{ item.subject }}</strong> — £{{ item.price }} × {{ item.quantity }}
+            </div>
+            <button type="button" class="btn btn-danger" @click="removeFromCart(item.lessonId)">
+              Remove
+            </button>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
