@@ -7,5 +7,14 @@ Vue.js 3 front-end for browsing after-school lessons, sorting, searching, filter
 - Live GitHub Pages Website: `<TODO: add GitHub Pages URL>`
 - Back-end API Base URL: `<TODO: add Render URL with m01030169>`
 
+## Features
+- Displays 12 after-school lessons using `v-for`, each starting with 5 spaces
+- Sorting by Subject, Location, Price, or Availability in Ascending/Descending order
+- Add to Cart / Remove from Cart with live space updates and button disable at 0
+- Checkout form inside the shopping cart validating name (letters only) and phone (numbers only)
+- Live backend search across subject, location, price, and availability
+- Teacher selector showing teacher info and lessons taught by the selected teacher
+- Purchased spaces lookup via `GET /enrolment/:lessonid`
+
 ## Local Preview
 Serve this folder with a static HTTP server (for example `python3 -m http.server 8080`) and configure `config.js` to point to your local or Render Express API.
