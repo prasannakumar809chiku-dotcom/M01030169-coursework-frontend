@@ -263,6 +263,17 @@ select:focus-visible {
   gap: 1rem;
 }
 
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.card-actions .btn {
+  flex: 1 1 auto;
+}
+
 [v-cloak] {
   display: none;
 }
