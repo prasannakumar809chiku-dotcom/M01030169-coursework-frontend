@@ -26,6 +26,11 @@ export async function fetchLessons({ q = '', teacherId = '' } = {}) {
   return parseJsonResponse(res);
 }
 
+export async function fetchLessonDetails(lessonId) {
+  const res = await fetch(`${getApiBaseUrl()}/lessons/${encodeURIComponent(lessonId)}`);
+  return parseJsonResponse(res);
+}
+
 export async function fetchTeachers() {
   const res = await fetch(`${getApiBaseUrl()}/teachers`);
   return parseJsonResponse(res);

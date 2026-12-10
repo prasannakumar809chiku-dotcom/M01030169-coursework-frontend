@@ -2,6 +2,7 @@ import { createApp } from './vendor/vue.esm-browser.prod.js';
 import {
   getApiBaseUrl,
   fetchLessons,
+  fetchLessonDetails,
   fetchTeachers,
   fetchTeacherLessons,
   fetchEnrolment,
@@ -41,6 +42,8 @@ createApp({
       sortBy: 'subject',
       sortOrder: 'asc',
       loadingLessons: false,
+      loadingDetail: false,
+      detailLesson: null,
       submittingOrder: false,
       errorMessage: '',
       orderConfirmation: '',
@@ -157,6 +160,20 @@ createApp({
         this.enrolmentByLesson[lessonId] = info.purchasedSpaces;
       } catch (error) {
         this.errorMessage = `Unable to load enrolment: ${error.message}`;
+      }
+    },
+
+    async openLessonDetail(lessonId) {
+      this.view = 'detail';
+      this.loadingDetail = true;
+      this.errorMessage = '';
+      try {
+        this.detailLesson = await fetchLessonDetails(lessonId);
+      } catch (error) {
+        this.errorMessage = `Unable to load lesson details: ${error.message}`;
+        this.view = 'catalogue';
+      } finally {
+        this.loadingDetail = false;
       }
     },
 

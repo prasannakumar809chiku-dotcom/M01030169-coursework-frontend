@@ -226,6 +226,11 @@
               <p class="location">{{ lesson.location }}<span v-if="lesson.ageGroup"> · {{ lesson.ageGroup }}</span></p>
               <h3>{{ lesson.subject }}</h3>
               <p class="teacher-line">With {{ getTeacherName(lesson.teacherId) }}</p>
+              <p style="margin: 0 0 14px;">
+                <button type="button" class="enrolment-button" @click="openLessonDetail(lesson._id)">
+                  Explore this lesson ↗
+                </button>
+              </p>
 
               <div class="card-bottom">
                 <p class="price">£{{ lesson.price }} <span>/ place</span></p>
@@ -256,6 +261,58 @@
         <p class="eyebrow">SIMPLE BOOKING</p>
         <h2 id="how-heading">Three steps from curiosity to club.</h2>
         <p class="section-description">Explore activities, check live spaces, and reserve places with instant validation.</p>
+      </section>
+
+      <section v-if="view === 'detail'" class="cart-section wrap" aria-label="Lesson Details">
+        <p style="margin-top: 0;">
+          <button type="button" class="btn btn-secondary" @click="view = 'catalogue'">← Back to activities</button>
+        </p>
+
+        <p v-if="loadingDetail">Loading lesson details...</p>
+        <div v-else-if="detailLesson" class="cart-layout">
+          <div class="teacher-panel">
+            <p class="eyebrow">{{ getCategory(detailLesson.subject) }}</p>
+            <h2>{{ detailLesson.subject }}</h2>
+            <p class="location">
+              {{ detailLesson.location }}
+              <span v-if="detailLesson.ageGroup"> · {{ detailLesson.ageGroup }}</span>
+              <span v-if="detailLesson.durationMinutes"> · {{ detailLesson.durationMinutes }} mins</span>
+            </p>
+            <p>{{ detailLesson.description }}</p>
+
+            <div v-if="detailLesson.learningOutcomes?.length">
+              <h3>What learners do</h3>
+              <ul>
+                <li v-for="outcome in detailLesson.learningOutcomes" :key="outcome">{{ outcome }}</li>
+              </ul>
+            </div>
+
+            <div v-if="detailLesson.teacher" style="margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px;">
+              <h3>Teacher: {{ detailLesson.teacher.name }}</h3>
+              <p><strong>{{ detailLesson.teacher.specialty }}</strong></p>
+              <p>{{ detailLesson.teacher.bio }}</p>
+            </div>
+          </div>
+
+          <aside class="order-summary">
+            <h3>Reserve a place</h3>
+            <div class="summary-line">
+              <span>Price per place</span>
+              <strong>£{{ detailLesson.price }}</strong>
+            </div>
+            <p class="hint-text" style="margin-bottom: 16px;">
+              {{ availableSpaces(detailLesson) === 0 ? 'Fully booked' : `${availableSpaces(detailLesson)} spaces left` }}
+            </p>
+            <button
+              type="button"
+              class="btn checkout-button"
+              :disabled="availableSpaces(detailLesson) === 0"
+              @click="addToCart(detailLesson)"
+            >
+              {{ availableSpaces(detailLesson) === 0 ? 'Full' : 'Add to Cart +' }}
+            </button>
+          </aside>
+        </div>
       </section>
 
       <section v-if="view === 'cart'" class="cart-section wrap" aria-label="Shopping Cart">
