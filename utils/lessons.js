@@ -1,9 +1,37 @@
 /**
  * Pure helper functions for sorting lessons, calculating remaining spaces,
- * and validating checkout customer details.
+ * categorizing subjects, filtering saved shortlists, and validating checkout fields.
  */
 
 const VALID_SORT_FIELDS = new Set(['subject', 'location', 'price', 'spaces']);
+
+export const LESSON_CATEGORIES = ['STEM', 'Creative', 'Languages & Humanities', 'Sports & Strategy'];
+
+/**
+ * Maps a lesson subject name to one of four clear activity categories.
+ */
+export function getLessonCategory(subject = '') {
+  const lower = String(subject).toLowerCase();
+  if (/(math|science|physics|coding|robot)/.test(lower)) return 'STEM';
+  if (/(art|music|drama)/.test(lower)) return 'Creative';
+  if (/(chess|football)/.test(lower)) return 'Sports & Strategy';
+  return 'Languages & Humanities';
+}
+
+/**
+ * Filters lessons by selected category tab and optional saved shortlist IDs.
+ */
+export function filterLessonsByView(lessons, { category = '', savedOnly = false, savedIds = [] } = {}) {
+  return lessons.filter((lesson) => {
+    if (category && getLessonCategory(lesson.subject) !== category) {
+      return false;
+    }
+    if (savedOnly && !savedIds.includes(lesson._id)) {
+      return false;
+    }
+    return true;
+  });
+}
 
 /**
  * Sorts lessons by subject, location, price, or available spaces.
