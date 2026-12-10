@@ -3,8 +3,8 @@
 Vue.js 3 front-end for browsing after-school lessons, sorting, searching, filtering by teacher, viewing lesson enrolment, and placing orders via the JavaScript `fetch()` API.
 
 ## Live Links
-- Front-end GitHub Repository: `<TODO: add frontend repo URL>`
-- Live GitHub Pages Website: `<TODO: add GitHub Pages URL>`
+- Front-end GitHub Repository: https://github.com/prasannakumar809chiku-dotcom/M01030169-coursework-frontend
+- Live GitHub Pages Website: https://prasannakumar809chiku-dotcom.github.io/M01030169-coursework-frontend/
 - Back-end API Base URL: `<TODO: add Render URL with m01030169>`
 
 ## Features
