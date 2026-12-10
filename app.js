@@ -9,17 +9,24 @@ import {
   updateLessonSpaces,
 } from './api.js';
 import {
+  LESSON_CATEGORIES,
   sortLessons,
   getAvailableSpaces,
   getLessonCategory,
+  filterLessonsByView,
   isValidName,
   isValidPhone,
 } from './utils/lessons.js';
+
+const SAVED_STORAGE_KEY = 'afterclass_saved_m01030169';
 
 createApp({
   data() {
     return {
       view: 'catalogue',
+      categories: LESSON_CATEGORIES,
+      selectedCategory: '',
+      availableOnly: false,
       lessons: [],
       teachers: [],
       selectedTeacher: null,
@@ -27,6 +34,7 @@ createApp({
       searchQuery: '',
       searchTimer: null,
       enrolmentByLesson: {},
+      imageFailures: {},
       savedIds: [],
       savedOnly: false,
       cart: [],
@@ -46,11 +54,25 @@ createApp({
   },
 
   computed: {
+    hasActiveFilters() {
+      return Boolean(
+        this.searchQuery.trim() ||
+        this.selectedTeacherId ||
+        this.selectedCategory ||
+        this.savedOnly ||
+        this.availableOnly
+      );
+    },
     spotlightLessons() {
       return this.lessons.slice(0, 3);
     },
     sortedLessons() {
-      return sortLessons(this.lessons, this.sortBy, this.sortOrder);
+      const filtered = filterLessonsByView(this.lessons, {
+        category: this.selectedCategory,
+        savedOnly: this.savedOnly,
+        savedIds: this.savedIds,
+      }).filter((lesson) => !this.availableOnly || this.availableSpaces(lesson) > 0);
+      return sortLessons(filtered, this.sortBy, this.sortOrder);
     },
     totalCartItems() {
       return this.cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -149,6 +171,28 @@ createApp({
       this.loadLessons();
     },
 
+    toggleSaved(lessonId) {
+      if (this.savedIds.includes(lessonId)) {
+        this.savedIds = this.savedIds.filter((id) => id !== lessonId);
+      } else {
+        this.savedIds = [...this.savedIds, lessonId];
+      }
+      try {
+        localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(this.savedIds));
+      } catch {
+        // Ignore storage quota or private-mode restrictions
+      }
+    },
+
+    resetFilters() {
+      this.searchQuery = '';
+      this.selectedTeacherId = '';
+      this.selectedCategory = '';
+      this.savedOnly = false;
+      this.availableOnly = false;
+      this.loadLessons();
+    },
+
     addToCart(lesson) {
       if (this.availableSpaces(lesson) <= 0) return;
       this.orderConfirmation = '';
@@ -237,6 +281,12 @@ createApp({
   },
 
   async mounted() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(SAVED_STORAGE_KEY) || '[]');
+      if (Array.isArray(stored)) this.savedIds = stored;
+    } catch {
+      this.savedIds = [];
+    }
     await this.loadTeachers();
     await this.loadLessons();
   },

@@ -113,6 +113,27 @@
           <p class="result-count">{{ sortedLessons.length }} {{ sortedLessons.length === 1 ? 'activity' : 'activities' }}</p>
         </div>
 
+        <div class="category-tabs" aria-label="Activity categories">
+          <button
+            type="button"
+            :class="{ active: !selectedCategory }"
+            :aria-pressed="!selectedCategory"
+            @click="selectedCategory = ''"
+          >
+            All activities
+          </button>
+          <button
+            v-for="group in categories"
+            :key="group"
+            type="button"
+            :class="{ active: selectedCategory === group }"
+            :aria-pressed="selectedCategory === group"
+            @click="selectedCategory = group"
+          >
+            {{ group }}
+          </button>
+        </div>
+
         <div class="filter-controls">
           <search class="field search-field">
             <label for="lesson-search">Search lessons (backend)</label>
@@ -138,6 +159,15 @@
               </option>
             </select>
           </div>
+
+          <button
+            type="button"
+            class="clear-button"
+            :disabled="!hasActiveFilters"
+            @click="resetFilters"
+          >
+            Reset filters
+          </button>
         </div>
 
         <div class="sort-controls">
@@ -154,6 +184,10 @@
             <option value="asc">Ascending</option>
             <option value="desc">Descending</option>
           </select>
+
+          <label>
+            <input type="checkbox" v-model="availableOnly"> Available spaces only
+          </label>
         </div>
 
         <section v-if="selectedTeacher" class="teacher-panel" aria-label="Selected Teacher Details">
@@ -168,14 +202,28 @@
         <div v-else class="lesson-grid">
           <article class="lesson-card" v-for="(lesson, index) in sortedLessons" :key="lesson._id">
             <div class="card-art" :class="`tone-${index % 3}`">
-              <img :src="getImageUrl(lesson.image)" :alt="`${lesson.subject} illustration`">
+              <button
+                type="button"
+                class="save-chip"
+                :aria-pressed="savedIds.includes(lesson._id)"
+                @click="toggleSaved(lesson._id)"
+              >
+                {{ savedIds.includes(lesson._id) ? '★ Saved' : '☆ Save' }}
+              </button>
+              <img
+                v-if="!imageFailures[lesson._id]"
+                :src="getImageUrl(lesson.image)"
+                :alt="`${lesson.subject} illustration`"
+                @error="imageFailures[lesson._id] = true"
+              >
+              <span v-else class="note-title" aria-hidden="true">{{ lesson.subject.slice(0, 1) }}</span>
               <span class="space-badge" :class="{ 'sold-out': availableSpaces(lesson) === 0 }">
                 {{ availableSpaces(lesson) === 0 ? 'Fully booked' : `${availableSpaces(lesson)} spaces left` }}
               </span>
             </div>
 
             <div class="card-body">
-              <p class="location">{{ lesson.location }}</p>
+              <p class="location">{{ lesson.location }}<span v-if="lesson.ageGroup"> · {{ lesson.ageGroup }}</span></p>
               <h3>{{ lesson.subject }}</h3>
               <p class="teacher-line">With {{ getTeacherName(lesson.teacherId) }}</p>
 
