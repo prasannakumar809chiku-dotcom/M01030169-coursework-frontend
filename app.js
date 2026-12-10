@@ -47,6 +47,8 @@ createApp({
       submittingOrder: false,
       errorMessage: '',
       orderConfirmation: '',
+      toastMessage: '',
+      toastTimer: null,
       customerName: '',
       customerPhone: '',
       touched: {
@@ -227,6 +229,24 @@ createApp({
           quantity: 1,
         });
       }
+
+      this.toastMessage = `Added ${lesson.subject} to your basket.`;
+      clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => {
+        this.toastMessage = '';
+      }, 4000);
+    },
+
+    remainingForCartItem(lessonId) {
+      const lesson = this.lessons.find((entry) => entry._id === lessonId);
+      return lesson ? this.availableSpaces(lesson) : 0;
+    },
+
+    incrementCartItem(lessonId) {
+      const lesson = this.lessons.find((entry) => entry._id === lessonId);
+      if (lesson) {
+        this.addToCart(lesson);
+      }
     },
 
     removeFromCart(lessonId) {
@@ -239,6 +259,13 @@ createApp({
         this.cart.splice(index, 1);
       }
 
+      if (this.cart.length === 0) {
+        this.view = 'catalogue';
+      }
+    },
+
+    removeAllFromCart(lessonId) {
+      this.cart = this.cart.filter((item) => item.lessonId !== lessonId);
       if (this.cart.length === 0) {
         this.view = 'catalogue';
       }

@@ -318,72 +318,97 @@
       <section v-if="view === 'cart'" class="cart-section wrap" aria-label="Shopping Cart">
         <h2>Your Basket</h2>
         <p v-if="cart.length === 0">Your basket is empty.</p>
-        <div v-else>
+        <div v-else class="cart-layout">
           <ul class="cart-list">
             <li class="cart-row" v-for="item in cart" :key="item.lessonId">
+              <img :src="getImageUrl(item.image)" :alt="`${item.subject} icon`">
               <div class="cart-description">
                 <h3>{{ item.subject }}</h3>
-                <p>{{ item.location }} · £{{ item.price }} × {{ item.quantity }}</p>
+                <p>{{ item.location }} · £{{ item.price }} per place</p>
               </div>
-              <button type="button" class="btn btn-danger" @click="removeFromCart(item.lessonId)">
-                Remove
-              </button>
+              <div class="cart-actions">
+                <div class="quantity-control" :aria-label="`Quantity for ${item.subject}`">
+                  <button type="button" aria-label="Decrease quantity" @click="removeFromCart(item.lessonId)">−</button>
+                  <output>{{ item.quantity }}</output>
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    :disabled="remainingForCartItem(item.lessonId) === 0"
+                    @click="incrementCartItem(item.lessonId)"
+                  >+</button>
+                </div>
+                <button type="button" class="remove-button" @click="removeAllFromCart(item.lessonId)">
+                  Remove
+                </button>
+              </div>
             </li>
           </ul>
 
-          <p><strong>Total:</strong> £{{ cartTotal }}</p>
-
-          <form class="checkout-form" aria-labelledby="checkout-heading" @submit.prevent="submitOrder" novalidate>
-            <h3 id="checkout-heading">Checkout</h3>
-
-            <div class="field">
-              <label for="customer-name">Full Name <span aria-hidden="true">*</span></label>
-              <input
-                ref="nameInput"
-                id="customer-name"
-                name="name"
-                type="text"
-                autocomplete="name"
-                v-model="customerName"
-                :aria-invalid="touched.name && !nameIsValid ? 'true' : 'false'"
-                aria-describedby="name-hint name-error"
-                @blur="touched.name = true"
-                required
-              >
-              <p id="name-hint" class="hint-text">Letters and spaces only.</p>
-              <p v-if="touched.name && !nameIsValid" id="name-error" class="error-text">
-                Please enter a valid name using letters only.
-              </p>
+          <aside class="order-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-line">
+              <span>{{ totalCartItems }} {{ totalCartItems === 1 ? 'place' : 'places' }}</span>
+              <strong>£{{ cartTotal }}</strong>
             </div>
 
-            <div class="field">
-              <label for="customer-phone">Phone Number <span aria-hidden="true">*</span></label>
-              <input
-                ref="phoneInput"
-                id="customer-phone"
-                name="phone"
-                type="text"
-                inputmode="numeric"
-                autocomplete="tel"
-                v-model="customerPhone"
-                :aria-invalid="touched.phone && !phoneIsValid ? 'true' : 'false'"
-                aria-describedby="phone-hint phone-error"
-                @blur="touched.phone = true"
-                required
-              >
-              <p id="phone-hint" class="hint-text">Digits only (for example, 07123456789).</p>
-              <p v-if="touched.phone && !phoneIsValid" id="phone-error" class="error-text">
-                Please enter a valid phone number using numbers only.
-              </p>
-            </div>
+            <form class="checkout-form" aria-labelledby="checkout-heading" @submit.prevent="submitOrder" novalidate>
+              <h4 id="checkout-heading" style="margin: 0;">Customer Details</h4>
 
-            <button type="submit" class="btn" :disabled="submittingOrder">
-              {{ submittingOrder ? 'Submitting Order...' : 'Checkout' }}
-            </button>
-          </form>
+              <div class="field">
+                <label for="customer-name">Full Name <span aria-hidden="true">*</span></label>
+                <input
+                  ref="nameInput"
+                  id="customer-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  v-model="customerName"
+                  :aria-invalid="touched.name && !nameIsValid ? 'true' : 'false'"
+                  aria-describedby="name-hint name-error"
+                  @blur="touched.name = true"
+                  required
+                >
+                <p id="name-hint" class="hint-text">Letters and spaces only.</p>
+                <p v-if="touched.name && !nameIsValid" id="name-error" class="error-text">
+                  Please enter a valid name using letters only.
+                </p>
+              </div>
+
+              <div class="field">
+                <label for="customer-phone">Phone Number <span aria-hidden="true">*</span></label>
+                <input
+                  ref="phoneInput"
+                  id="customer-phone"
+                  name="phone"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="tel"
+                  v-model="customerPhone"
+                  :aria-invalid="touched.phone && !phoneIsValid ? 'true' : 'false'"
+                  aria-describedby="phone-hint phone-error"
+                  @blur="touched.phone = true"
+                  required
+                >
+                <p id="phone-hint" class="hint-text">Digits only (for example, 07123456789).</p>
+                <p v-if="touched.phone && !phoneIsValid" id="phone-error" class="error-text">
+                  Please enter a valid phone number using numbers only.
+                </p>
+              </div>
+
+              <button type="submit" class="btn checkout-button" :disabled="submittingOrder">
+                {{ submittingOrder ? 'Submitting Order...' : 'Checkout' }}
+              </button>
+            </form>
+          </aside>
         </div>
       </section>
     </main>
+
+    <div v-if="toastMessage" class="cart-toast" role="status">
+      <p>{{ toastMessage }}</p>
+      <button type="button" @click="view = 'cart'; toastMessage = ''">View basket</button>
+      <button type="button" class="toast-dismiss" aria-label="Dismiss" @click="toastMessage = ''">×</button>
+    </div>
 
     <footer class="wrap site-footer">
       <a class="wordmark" href="#catalogue" @click="view = 'catalogue'">AfterClass<span>.</span></a>

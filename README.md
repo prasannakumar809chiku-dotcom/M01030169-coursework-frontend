@@ -10,7 +10,9 @@ Vue.js 3 front-end for browsing after-school lessons, sorting, searching, filter
 ## Features
 - Displays 12 after-school lessons using `v-for`, each starting with 5 spaces
 - Sorting by Subject, Location, Price, or Availability in Ascending/Descending order
-- Add to Cart / Remove from Cart with live space updates and button disable at 0
+- Category filter tabs, available-only filter, and persistent saved shortlist
+- Dedicated lesson detail view (`GET /lessons/:id`) with learning outcomes and teacher profile
+- Add to Cart / Remove from Cart / quantity `-` and `+` controls with live space updates, toast notification, and button disable at 0
 - Checkout form inside the shopping cart validating name (letters only) and phone (numbers only)
 - Live backend search across subject, location, price, and availability
 - Teacher selector showing teacher info and lessons taught by the selected teacher
