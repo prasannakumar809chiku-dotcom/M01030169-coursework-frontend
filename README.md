@@ -5,7 +5,7 @@ Vue.js 3 front-end for browsing after-school lessons, sorting, searching, filter
 ## Live Links
 - Front-end GitHub Repository: https://github.com/prasannakumar809chiku-dotcom/M01030169-coursework-frontend
 - Live GitHub Pages Website: https://prasannakumar809chiku-dotcom.github.io/M01030169-coursework-frontend/
-- Back-end API Base URL: `<TODO: add Render URL with m01030169>`
+- Back-end API Base URL: https://afterschool-m01030169.onrender.com
 
 ## Features
 - Displays 12 after-school lessons using `v-for`, each starting with 5 spaces
