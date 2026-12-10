@@ -395,7 +395,7 @@
                 </p>
               </div>
 
-              <button type="submit" class="btn checkout-button" :disabled="submittingOrder">
+              <button type="submit" class="btn checkout-button" :disabled="!nameIsValid || !phoneIsValid || submittingOrder">
                 {{ submittingOrder ? 'Submitting Order...' : 'Checkout' }}
               </button>
             </form>
