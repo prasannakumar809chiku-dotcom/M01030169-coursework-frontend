@@ -11,6 +11,7 @@ import {
 import {
   sortLessons,
   getAvailableSpaces,
+  getLessonCategory,
   isValidName,
   isValidPhone,
 } from './utils/lessons.js';
@@ -18,6 +19,7 @@ import {
 createApp({
   data() {
     return {
+      view: 'catalogue',
       lessons: [],
       teachers: [],
       selectedTeacher: null,
@@ -25,10 +27,11 @@ createApp({
       searchQuery: '',
       searchTimer: null,
       enrolmentByLesson: {},
+      savedIds: [],
+      savedOnly: false,
       cart: [],
       sortBy: 'subject',
       sortOrder: 'asc',
-      showCart: false,
       loadingLessons: false,
       submittingOrder: false,
       errorMessage: '',
@@ -43,6 +46,9 @@ createApp({
   },
 
   computed: {
+    spotlightLessons() {
+      return this.lessons.slice(0, 3);
+    },
     sortedLessons() {
       return sortLessons(this.lessons, this.sortBy, this.sortOrder);
     },
@@ -61,6 +67,10 @@ createApp({
   },
 
   methods: {
+    getCategory(subject) {
+      return getLessonCategory(subject);
+    },
+
     getImageUrl(imageName) {
       return `${getApiBaseUrl()}/images/${encodeURIComponent(imageName)}`;
     },
@@ -152,6 +162,7 @@ createApp({
           subject: lesson.subject,
           location: lesson.location,
           price: lesson.price,
+          image: lesson.image,
           quantity: 1,
         });
       }
@@ -168,7 +179,7 @@ createApp({
       }
 
       if (this.cart.length === 0) {
-        this.showCart = false;
+        this.view = 'catalogue';
       }
     },
 
@@ -214,7 +225,7 @@ createApp({
         this.customerName = '';
         this.customerPhone = '';
         this.touched = { name: false, phone: false };
-        this.showCart = false;
+        this.view = 'catalogue';
 
         await this.loadLessons();
       } catch (error) {

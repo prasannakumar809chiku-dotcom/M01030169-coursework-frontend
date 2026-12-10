@@ -1,42 +1,120 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AfterSchool Classes — M01030169</title>
+  <meta name="description" content="Discover after-school classes and activities for M01030169.">
+  <meta name="theme-color" content="#173f35">
+  <title>AfterClass · After-School Activities (M01030169)</title>
   <link rel="stylesheet" href="styles.css">
   <script src="config.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#catalogue">Skip to activities</a>
+
   <div id="app" v-cloak>
-    <header class="site-header">
-      <div class="container header-inner">
-        <div class="brand">
-          <h1>AfterSchool Classes</h1>
-          <p>Student Portal · M01030169</p>
-        </div>
+    <nav class="site-nav wrap" aria-label="Main navigation">
+      <a class="wordmark" href="#catalogue" @click="view = 'catalogue'">AfterClass<span>.</span></a>
+
+      <div class="nav-links">
+        <a href="#catalogue" @click="view = 'catalogue'">Explore activities</a>
+        <a href="#how-it-works" @click="view = 'catalogue'">How it works</a>
         <button
           type="button"
-          class="btn"
-          :disabled="cart.length === 0 && !showCart"
-          @click="showCart = !showCart"
+          class="nav-link-btn"
+          :aria-pressed="savedOnly"
+          @click="savedOnly = !savedOnly; view = 'catalogue'"
         >
-          {{ showCart ? 'Back to Lessons' : `Shopping Cart (${totalCartItems})` }}
+          Saved <span class="nav-badge">{{ savedIds.length }}</span>
         </button>
       </div>
-    </header>
 
-    <main class="container">
-      <div v-if="errorMessage" class="banner banner-error" role="alert">
-        {{ errorMessage }}
+      <button
+        type="button"
+        class="btn"
+        :disabled="cart.length === 0 && view !== 'cart'"
+        @click="view = view === 'cart' ? 'catalogue' : 'cart'"
+      >
+        {{ view === 'cart' ? 'Back to activities' : `Your basket (${totalCartItems})` }}
+      </button>
+    </nav>
+
+    <main>
+      <div v-if="errorMessage" class="wrap" style="padding-top: 20px;">
+        <div class="banner banner-error" role="alert">{{ errorMessage }}</div>
       </div>
-      <div v-if="orderConfirmation" class="banner banner-success" role="status">
-        {{ orderConfirmation }}
+      <div v-if="orderConfirmation" class="wrap" style="padding-top: 20px;">
+        <div class="banner banner-success" role="status">{{ orderConfirmation }}</div>
       </div>
 
-      <section v-if="!showCart" aria-label="Lessons Catalogue">
-        <div class="controls-bar">
-          <search class="field">
+      <header v-show="view === 'catalogue'" class="hero wrap">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> BIG POSSIBILITIES. CLOSE TO HOME.</p>
+          <h1>Good afternoons.<br><em>Great beginnings.</em></h1>
+          <p class="hero-description">
+            For the makers, the movers, and the curious. Discover small-group after-school clubs
+            across North London with live availability and teacher profiles.
+          </p>
+          <div class="hero-cta">
+            <a class="btn" href="#catalogue">Explore activities ↗</a>
+            <span>Student Portal · M01030169</span>
+          </div>
+          <div class="hero-meta">
+            <div>
+              <strong>{{ lessons.length || '—' }}</strong>
+              <span>activities to discover</span>
+            </div>
+            <div>
+              <strong>{{ teachers.length || '—' }}</strong>
+              <span>specialist teachers</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-scene" aria-label="Spotlight lessons">
+          <div class="sun" aria-hidden="true"></div>
+          <p class="scene-caption">A little curiosity.<br>A whole world to try.</p>
+          <div class="spotlight-list">
+            <a
+              v-for="(lesson, index) in spotlightLessons"
+              :key="lesson._id"
+              href="#catalogue"
+              class="spotlight-card"
+              @click="searchQuery = lesson.subject; onSearchInput()"
+            >
+              <span class="spotlight-art" :class="`tone-${index % 3}`">
+                <img :src="getImageUrl(lesson.image)" alt="" width="30" height="30">
+              </span>
+              <span class="spotlight-info">
+                <small>{{ getCategory(lesson.subject) }}</small>
+                <strong>{{ lesson.subject }}</strong>
+                <em>{{ lesson.location }} · £{{ lesson.price }}</em>
+              </span>
+            </a>
+          </div>
+        </aside>
+      </header>
+
+      <div v-show="view === 'catalogue'" class="values-strip">
+        <div class="wrap values-inner">
+          <span><strong>01</strong> Small groups, big discoveries</span>
+          <span><strong>02</strong> Creative minds, active afternoons</span>
+          <span><strong>03</strong> Live spaces &amp; instant booking</span>
+        </div>
+      </div>
+
+      <section v-if="view === 'catalogue'" id="catalogue" class="catalogue wrap" aria-labelledby="catalogue-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE AFTER-SCHOOL EDIT</p>
+            <h2 id="catalogue-heading">Find what lights them up.</h2>
+            <p class="section-description">Search across subjects, locations, prices, and spaces, or filter by teacher.</p>
+          </div>
+          <p class="result-count">{{ sortedLessons.length }} {{ sortedLessons.length === 1 ? 'activity' : 'activities' }}</p>
+        </div>
+
+        <div class="filter-controls">
+          <search class="field search-field">
             <label for="lesson-search">Search lessons (backend)</label>
             <input
               id="lesson-search"
@@ -46,13 +124,13 @@
               autocorrect="off"
               autocapitalize="none"
               spellcheck="false"
-              placeholder="Subject, location, price, or spaces..."
+              placeholder="Search subject, location, price, or spaces..."
               @input="onSearchInput"
             >
           </search>
 
-          <div class="field">
-            <label for="teacher-filter">Filter by teacher</label>
+          <div class="field teacher-field">
+            <label for="teacher-filter">Learn with</label>
             <select id="teacher-filter" v-model="selectedTeacherId" @change="onTeacherChange">
               <option value="">All teachers</option>
               <option v-for="teacher in teachers" :key="teacher._id" :value="teacher._id">
@@ -60,91 +138,87 @@
               </option>
             </select>
           </div>
+        </div>
 
-          <div class="field">
-            <label for="sort-by">Sort by</label>
-            <select id="sort-by" v-model="sortBy">
-              <option value="subject">Subject</option>
-              <option value="location">Location</option>
-              <option value="price">Price</option>
-              <option value="spaces">Availability</option>
-            </select>
-          </div>
+        <div class="sort-controls">
+          <label for="sort-by">Sort by</label>
+          <select id="sort-by" v-model="sortBy">
+            <option value="subject">Subject</option>
+            <option value="location">Location</option>
+            <option value="price">Price</option>
+            <option value="spaces">Availability</option>
+          </select>
 
-          <div class="field">
-            <label for="sort-order">Order</label>
-            <select id="sort-order" v-model="sortOrder">
-              <option value="asc">Ascending</option>
-              <option value="desc">Descending</option>
-            </select>
-          </div>
+          <label for="sort-order">Order</label>
+          <select id="sort-order" v-model="sortOrder">
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
         </div>
 
         <section v-if="selectedTeacher" class="teacher-panel" aria-label="Selected Teacher Details">
-          <h2>{{ selectedTeacher.name }} — {{ selectedTeacher.specialty }}</h2>
+          <h3>{{ selectedTeacher.name }} — {{ selectedTeacher.specialty }}</h3>
           <p>{{ selectedTeacher.bio }}</p>
-          <p class="hint-text">Contact: {{ selectedTeacher.email }} · Showing {{ lessons.length }} lesson(s) taught</p>
+          <p class="hint-text">Contact: {{ selectedTeacher.email }} · Showing {{ sortedLessons.length }} lesson(s)</p>
         </section>
 
-        <p v-if="loadingLessons">Loading lessons...</p>
-        <p v-else-if="sortedLessons.length === 0" class="banner">No lessons matched your current search or teacher filter.</p>
+        <p v-if="loadingLessons">Finding your next activity...</p>
+        <p v-else-if="sortedLessons.length === 0" class="banner">No lessons matched your current search or filter.</p>
 
         <div v-else class="lesson-grid">
-          <article class="lesson-card" v-for="lesson in sortedLessons" :key="lesson._id">
-            <div class="lesson-top">
-              <img
-                class="lesson-icon"
-                :src="getImageUrl(lesson.image)"
-                :alt="`${lesson.subject} icon`"
-              >
-              <div>
-                <h2>{{ lesson.subject }}</h2>
-                <span class="badge">£{{ lesson.price }}</span>
-              </div>
+          <article class="lesson-card" v-for="(lesson, index) in sortedLessons" :key="lesson._id">
+            <div class="card-art" :class="`tone-${index % 3}`">
+              <img :src="getImageUrl(lesson.image)" :alt="`${lesson.subject} illustration`">
+              <span class="space-badge" :class="{ 'sold-out': availableSpaces(lesson) === 0 }">
+                {{ availableSpaces(lesson) === 0 ? 'Fully booked' : `${availableSpaces(lesson)} spaces left` }}
+              </span>
             </div>
 
-            <ul class="lesson-meta">
-              <li><strong>Location:</strong> {{ lesson.location }}</li>
-              <li><strong>Teacher:</strong> {{ getTeacherName(lesson.teacherId) }}</li>
-              <li><strong>Available spaces:</strong> {{ availableSpaces(lesson) }}</li>
-              <li>
-                <strong>Purchased (API):</strong>
-                <span v-if="enrolmentByLesson[lesson._id] !== undefined">
-                  {{ enrolmentByLesson[lesson._id] }} space(s)
-                </span>
-                <span v-else>—</span>
-              </li>
-            </ul>
+            <div class="card-body">
+              <p class="location">{{ lesson.location }}</p>
+              <h3>{{ lesson.subject }}</h3>
+              <p class="teacher-line">With {{ getTeacherName(lesson.teacherId) }}</p>
 
-            <div class="card-actions">
-              <button
-                type="button"
-                class="btn"
-                :disabled="availableSpaces(lesson) === 0"
-                @click="addToCart(lesson)"
-              >
-                {{ availableSpaces(lesson) === 0 ? 'Full' : 'Add to Cart' }}
-              </button>
-              <button
-                type="button"
-                class="btn btn-secondary"
-                @click="refreshEnrolment(lesson._id)"
-              >
-                Check Enrolment
-              </button>
+              <div class="card-bottom">
+                <p class="price">£{{ lesson.price }} <span>/ place</span></p>
+                <button
+                  type="button"
+                  class="btn"
+                  :disabled="availableSpaces(lesson) === 0"
+                  @click="addToCart(lesson)"
+                >
+                  {{ availableSpaces(lesson) === 0 ? 'Full' : 'Add to Cart +' }}
+                </button>
+              </div>
+
+              <div class="enrolment-row">
+                <button type="button" class="enrolment-button" @click="refreshEnrolment(lesson._id)">
+                  Check Enrolment
+                </button>
+                <span v-if="enrolmentByLesson[lesson._id] !== undefined">
+                  {{ enrolmentByLesson[lesson._id] }} purchased
+                </span>
+              </div>
             </div>
           </article>
         </div>
       </section>
 
-      <section v-else class="cart-panel" aria-label="Shopping Cart">
-        <h2>Shopping Cart</h2>
-        <p v-if="cart.length === 0">Your cart is empty.</p>
+      <section v-show="view === 'catalogue'" id="how-it-works" class="catalogue wrap" aria-labelledby="how-heading">
+        <p class="eyebrow">SIMPLE BOOKING</p>
+        <h2 id="how-heading">Three steps from curiosity to club.</h2>
+        <p class="section-description">Explore activities, check live spaces, and reserve places with instant validation.</p>
+      </section>
+
+      <section v-if="view === 'cart'" class="cart-section wrap" aria-label="Shopping Cart">
+        <h2>Your Basket</h2>
+        <p v-if="cart.length === 0">Your basket is empty.</p>
         <div v-else>
           <ul class="cart-list">
-            <li class="cart-item" v-for="item in cart" :key="item.lessonId">
-              <div>
-                <strong>{{ item.subject }}</strong> ({{ item.location }}) — £{{ item.price }} × {{ item.quantity }}
+            <li class="cart-row" v-for="item in cart" :key="item.lessonId">
+              <div class="cart-description">
+                <h3>{{ item.subject }}</h3>
+                <p>{{ item.location }} · £{{ item.price }} × {{ item.quantity }}</p>
               </div>
               <button type="button" class="btn btn-danger" @click="removeFromCart(item.lessonId)">
                 Remove
@@ -205,6 +279,11 @@
         </div>
       </section>
     </main>
+
+    <footer class="wrap site-footer">
+      <a class="wordmark" href="#catalogue" @click="view = 'catalogue'">AfterClass<span>.</span></a>
+      <p>CST3144 Coursework · Student Number M01030169</p>
+    </footer>
   </div>
 
   <script type="module" src="app.js"></script>
